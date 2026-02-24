@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart Travel Chatbot</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="chat">
+  <div class="header">🌍 Smart Travel Guide</div>
+
+  <div class="messages" id="chat"></div>
+
+  <div class="input">
+    <input id="text" placeholder="Type here and press Enter..." />
+    <span class="mic" onclick="voice()">🎤</span>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("text");
+
+let step = 0;
+let trip = "";
+
+const states = {
+  "andhra pradesh":["Tirupati","Araku","Vizag","Lepakshi","Srisailam"],
+  "telangana":["Hyderabad","Warangal","Bhadrachalam","Medak","Nagarjuna Sagar"],
+  "tamil nadu":["Ooty","Kodaikanal","Chennai","Rameswaram","Madurai"],
+  "karnataka":["Bangalore","Mysore","Coorg","Hampi","Gokarna"],
+  "kerala":["Munnar","Alleppey","Wayanad","Kochi","Varkala"],
+  "maharashtra":["Mumbai","Pune","Lonavala","Mahabaleshwar","Ajanta"],
+  "goa":["Baga","Calangute","Anjuna","Panaji","Dudhsagar"],
+  "rajasthan":["Jaipur","Udaipur","Jaisalmer","Jodhpur","Mount Abu"],
+  "uttar pradesh":["Agra","Varanasi","Ayodhya","Lucknow","Mathura"],
+  "delhi":["India Gate","Red Fort","Qutub Minar","Lotus Temple","Akshardham"],
+  "west bengal":["Darjeeling","Kolkata","Sundarbans","Digha","Kalimpong"],
+  "odisha":["Puri","Konark","Bhubaneswar","Chilika","Gopalpur"],
+  "punjab":["Amritsar","Ludhiana","Patiala","Anandpur Sahib","Chandigarh"],
+  "bihar":["Bodh Gaya","Patna","Nalanda","Rajgir","Vaishali"],
+  "madhya pradesh":["Bhopal","Indore","Ujjain","Khajuraho","Pachmarhi"],
+  "gujarat":["Ahmedabad","Dwarka","Somnath","Gir","Statue of Unity"],
+  "assam":["Guwahati","Kaziranga","Tezpur","Majuli","Sivasagar"],
+  "meghalaya":["Shillong","Cherrapunji","Mawlynnong","Dawki","Nohkalikai"],
+  "arunachal pradesh":["Tawang","Ziro","Itanagar","Bomdila","Pasighat"],
+  "sikkim":["Gangtok","Pelling","Lachung","Namchi","Ravangla"],
+  "himachal pradesh":["Shimla","Manali","Dharamshala","Dalhousie","Kasauli"],
+  "uttarakhand":["Rishikesh","Haridwar","Nainital","Mussoorie","Auli"]
+};
+
+function bot(msg){
+  chat.innerHTML += `<div class="bot">${msg}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function user(msg){
+  chat.innerHTML += `<div class="user">${msg}</div>`;
+}
+
+bot("Welcome 👋 Are you travelling as Family, Friends, or Solo?");
+
+input.addEventListener("keypress", e=>{
+  if(e.key === "Enter"){
+    let text = input.value.trim();
+    if(!text) return;
+
+    user(text);
+    let lower = text.toLowerCase();
+    input.value = "";
+
+    if(step === 0){
+      if(["family","friends","solo"].includes(lower)){
+        trip = lower;
+        bot("Great 👍 Now type an Indian state name");
+        step = 1;
+      }else{
+        bot("Please type: Family / Friends / Solo");
+      }
+    }
+    else if(step === 1){
+      if(states[lower]){
+        bot("Top places in " + text + ":<br>" + states[lower].join(", "));
+        let budget = trip === "family" ? 25000 : trip === "friends" ? 20000 : 15000;
+        bot("Estimated budget: ₹" + budget);
+        bot("Happy journey 😊 You can start again.");
+        step = 0;
+      }else{
+        bot("State not found. Please type a valid Indian state.");
+      }
+    }
+  }
+});
+
+function voice(){
+  if(!('webkitSpeechRecognition' in window)){
+    alert("Voice input not supported in this browser");
+    return;
+  }
+  let r = new webkitSpeechRecognition();
+  r.lang = "en-IN";
+  r.onresult = e => {
+    input.value = e.results[0][0].transcript;
+  };
+  r.start();
+}
+</script>
+
+</body>
+</html>
